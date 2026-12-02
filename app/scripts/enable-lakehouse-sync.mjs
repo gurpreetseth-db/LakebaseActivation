@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
- * OPTIONAL: stream the app's Postgres schema into Unity Catalog with Lakehouse Sync
- * (Beta) so program data can be analysed in the lakehouse. Run through the bundle, which
+ * OPTIONAL: stream the app's Postgres schema into Unity Catalog with Lakebase Change Data Feed
+ * (formerly Lakehouse Sync; Public Preview, enabled by a workspace admin) so program data can be analysed in the lakehouse. Run through the bundle, which
  * supplies auth and the settings from databricks.yml variables (lakehouse_sync_*, lakebase_*):
  *
  *   databricks bundle run enable_lakehouse_sync -t <TARGET> -p <PROFILE>            # plan only

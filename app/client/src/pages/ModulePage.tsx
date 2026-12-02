@@ -36,6 +36,7 @@ import { useAppData } from '@/lib/AppData';
 import { ModuleIcon } from '@/lib/icons';
 import { Markdown } from '@/lib/Markdown';
 import { LevelBadge } from '@/components/common';
+import { CodeSnippet } from '@/components/CodeSnippet';
 import { explainAnswer, fetchFieldkit, fetchLabs, gradeModule, saveLab } from '@/lib/api';
 import { loadCode, loadLabsLocal, saveLabLocal } from '@/lib/storage';
 import { shuffle } from '@/lib/shuffle';
@@ -304,6 +305,19 @@ export function ModulePage() {
                   </li>
                 ))}
               </ol>
+              {content.lab.snippets.length > 0 ? (
+                <div className="space-y-3 pt-2">
+                  <Separator />
+                  <p className="text-sm font-semibold text-foreground">Copy-paste commands for this lab</p>
+                  <p className="text-xs text-muted-foreground">
+                    Replace the angle-bracket placeholders (such as <code>&lt;PROJECT_ID&gt;</code>) with your own values and pick the profile with{' '}
+                    <code>--profile</code>.
+                  </p>
+                  {content.lab.snippets.map((sn) => (
+                    <CodeSnippet key={sn.label} label={sn.label} language={sn.language} code={sn.code} />
+                  ))}
+                </div>
+              ) : null}
             </CardContent>
           </Card>
         </TabsContent>

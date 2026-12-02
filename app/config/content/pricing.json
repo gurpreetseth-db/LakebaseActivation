@@ -7,7 +7,7 @@
     { "cloud": "AWS", "region": "Asia Pacific (Sydney)", "code": "ap-southeast-2" },
     { "cloud": "Azure", "region": "Australia Southeast", "code": "australiasoutheast" }
   ],
-  "regionNote": "Select your cloud and region on the official page. Displayed pricing does not guarantee that Lakebase is available in that region — confirm regional availability separately.",
+  "regionNote": "Select your cloud and region on the official page. Displayed pricing does not guarantee that Lakebase is available in that region — confirm regional availability separately. The AWS documentation lists 15 supported regions, including ap-southeast-2 (Sydney); Azure regions are listed in the Azure Databricks documentation.",
   "meters": [
     { "name": "Compute", "unit": "DBU, billed per second", "detail": "Charged only while the endpoint is active. With scale to zero, an idle database costs nothing for compute. Autoscaling means you pay for the CU actually in use, between the minimum and maximum you set." },
     { "name": "Storage", "unit": "GB-month", "detail": "Charged for the data stored, including branches that hold changes. Because branches are copy-on-write, a new branch adds little storage until it diverges." }

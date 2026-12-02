@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { loadConfig, loadDemo, loadFit, loadKnowledge, loadModules, loadPricing, loadQuestions } from '../content/loader.js';
+import { loadConfig, loadDemo, loadExplorer, loadFit, loadKnowledge, loadModules, loadPricing, loadQuestions } from '../content/loader.js';
 import { buildChunks, splitText } from './chunks.js';
 import { buildAskPrompt, citationsFor, docLinksFor } from './rag.js';
 import { search, syncChunks, toVector } from './store.js';
@@ -12,6 +12,7 @@ const chunks = buildChunks({
   fit: loadFit(),
   demo: loadDemo(),
   knowledge: loadKnowledge(),
+  explorer: loadExplorer(),
 });
 
 function fakeDb(existing: { id: string; content_hash: string; has_vec: boolean }[] = []) {
@@ -47,6 +48,15 @@ describe('chunks', () => {
   test('covers curated knowledge, modules, labs and quiz content', () => {
     const prefixes = new Set(chunks.map((c) => c.id.split(':')[0]));
     for (const p of ['kb', 'mod', 'lab', 'qa', 'fit', 'demo']) expect(prefixes.has(p)).toBe(true);
+  });
+
+  test('the assistant can retrieve the Explorer facts and lab commands', () => {
+    const prefixes = new Set(chunks.map((c) => c.id.split(':')[0]));
+    for (const p of ['new', 'limits', 'choose']) expect(prefixes.has(p), p).toBe(true);
+    const limits = chunks.filter((c) => c.id.startsWith('limits:')).map((c) => c.content).join('\n');
+    expect(limits).toContain('Branches per project: 500');
+    const withCommands = chunks.filter((c) => c.id.startsWith('lab:') && c.content.includes('Commands:'));
+    expect(withCommands.length).toBeGreaterThan(0);
   });
 
   test('splitText keeps paragraphs whole and respects the limit', () => {

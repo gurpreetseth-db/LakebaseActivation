@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { loadConfig, loadModules, loadQuestions } from './loader.js';
+import { loadConfig, loadExplorer, loadKnowledge, loadModules, loadQuestions } from './loader.js';
 
 // These tests validate the externally-editable content files so a bad edit to
 // config/app.config.json or config/content/*.json fails CI instead of the UI.
@@ -67,5 +67,63 @@ describe('content files', () => {
         expect(d.summary.length, `${key} ${d.path} has no summary`).toBeGreaterThan(0);
       }
     }
+  });
+
+  test('lab snippets are non-empty and use a known language', () => {
+    for (const [key, m] of Object.entries(loadModules().modules)) {
+      for (const sn of m.lab.snippets) {
+        expect(sn.label.length, `${key} snippet label`).toBeGreaterThan(0);
+        expect(sn.code.trim().length, `${key}: ${sn.label}`).toBeGreaterThan(0);
+        expect(['sql', 'bash']).toContain(sn.language);
+      }
+    }
+  });
+
+  test('every module records when its documentation summary was last checked', () => {
+    for (const [key, m] of Object.entries(loadModules().modules)) {
+      expect(m.docsCheckedOn, `module ${key} has no docsCheckedOn`).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    }
+  });
+});
+
+describe('explorer content', () => {
+  const explorer = loadExplorer();
+  const moduleKeys = new Set(loadConfig().modules.map((m) => m.key));
+  const docPaths = new Set(Object.keys(loadKnowledge().docs));
+
+  test('asOf is a date and every row has a source', () => {
+    expect(explorer.asOf).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    for (const row of [...explorer.whatsNew, ...explorer.limits, ...explorer.chooser]) {
+      expect(row.source, row.id).toMatch(/^(\/[a-z0-9-]+\/|https:\/\/docs\.databricks\.com\/)/);
+    }
+  });
+
+  test('ids are unique within each list', () => {
+    for (const list of [explorer.whatsNew, explorer.limits, explorer.chooser]) {
+      const ids = list.map((r) => r.id);
+      expect(new Set(ids).size).toBe(ids.length);
+    }
+  });
+
+  test('module links point at real modules', () => {
+    for (const row of [...explorer.whatsNew, ...explorer.chooser]) {
+      if (row.module) expect(moduleKeys.has(row.module), `${row.id} -> ${row.module}`).toBe(true);
+    }
+  });
+
+  test('relative doc sources are pages the knowledge base also knows', () => {
+    for (const row of [...explorer.whatsNew, ...explorer.limits, ...explorer.chooser]) {
+      if (row.source.startsWith('/')) expect(docPaths.has(row.source), `${row.id} cites ${row.source}, missing from knowledge.json docs`).toBe(true);
+    }
+  });
+
+  test('the sizer rules are internally consistent', () => {
+    const z = explorer.sizer;
+    expect(z.maxSpreadCu).toBeLessThanOrEqual(z.maxAutoscaleCu);
+    expect(z.scaleToZeroMaxCu).toBeLessThanOrEqual(z.maxAutoscaleCu);
+    expect(z.maxAutoscaleCu).toBeLessThanOrEqual(z.maxFixedCu);
+    expect(z.minIdleMinutes).toBeLessThan(z.maxIdleMinutes);
+    expect(z.defaultIdleMinutes).toBeGreaterThanOrEqual(z.minIdleMinutes);
+    expect(z.defaultIdleMinutes).toBeLessThanOrEqual(z.maxIdleMinutes);
   });
 });

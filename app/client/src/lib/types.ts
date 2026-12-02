@@ -1,3 +1,5 @@
+import type { SizerInput, SizerRules } from './sizer';
+
 // Shapes returned by the server content APIs. Kept in sync with the zod schemas
 // in server/content/loader.ts and the JSON files under config/.
 
@@ -56,12 +58,48 @@ export interface ModuleMeta {
 export interface ModuleContent {
   objectives: string[];
   overview: string[];
-  lab: { title: string; intro: string; steps: string[] };
+  lab: { title: string; intro: string; steps: string[]; snippets: LabSnippet[] };
   docLinks: { label: string; path: string; summary: string[] }[];
   docsCheckedOn?: string;
 }
 
+export interface LabSnippet {
+  label: string;
+  language: 'sql' | 'bash';
+  code: string;
+}
+
 export type ModulesContent = Record<string, ModuleContent>;
+
+export type ExplorerStatus = 'GA' | 'Beta' | 'Public Preview' | 'Documented';
+
+export interface ExplorerContent {
+  asOf: string;
+  whatsNew: {
+    id: string;
+    date: string;
+    title: string;
+    detail: string;
+    status: ExplorerStatus;
+    area: string;
+    source: string;
+    module?: string;
+  }[];
+  limits: { id: string; category: string; name: string; value: string; note: string; source: string }[];
+  chooser: {
+    id: string;
+    need: string;
+    feature: string;
+    why: string;
+    tags: string[];
+    source: string;
+    module?: string;
+  }[];
+  sizer: SizerRules & {
+    suspend: { loses: string[]; keeps: string[] };
+    presets: ({ key: string; label: string } & SizerInput)[];
+  };
+}
 
 // Question as sent to the browser (answer + explanation stripped).
 export interface Question {

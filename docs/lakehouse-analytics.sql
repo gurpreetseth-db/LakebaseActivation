@@ -1,4 +1,4 @@
--- Sample analytics over Lakehouse Sync history tables.
+-- Sample analytics over Lakebase Change Data Feed (formerly Lakehouse Sync) history tables.
 -- Replace <catalog>.<schema> with program.lakehouseSync.catalog / .schema.
 -- Each synced table has an SCD Type 2 history table: lb_<table>_history, with CDC columns
 -- _pg_change_type (insert | update_preimage | update_postimage | delete), _pg_lsn, _pg_xid, _timestamp.

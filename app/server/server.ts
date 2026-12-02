@@ -1,5 +1,5 @@
 import { createApp, lakebase, server, serving } from '@databricks/appkit';
-import { loadConfig, loadDemo, loadFit, loadKnowledge, loadModules, loadQuestions } from './content/loader.js';
+import { loadConfig, loadDemo, loadExplorer, loadFit, loadKnowledge, loadModules, loadQuestions } from './content/loader.js';
 import { ensureSchema } from './db/schema.js';
 import { createRepo, type Repo } from './db/repo.js';
 import { buildChunks } from './knowledge/chunks.js';
@@ -57,6 +57,7 @@ await createApp({
       fit: loadFit(),
       demo: loadDemo(),
       knowledge: loadKnowledge(),
+      explorer: loadExplorer(),
       fieldkit: config.fieldkit.enabled ? loadPublicFieldkit(config) : undefined,
     });
     let embedder: Embedder | null = null;

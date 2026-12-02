@@ -118,6 +118,10 @@ const moduleContentSchema = z.object({
     title: z.string(),
     intro: z.string(),
     steps: z.array(z.string()),
+    /** Optional copy-paste commands for the lab; shown under the steps with a copy button. */
+    snippets: z
+      .array(z.object({ label: z.string(), language: z.enum(['sql', 'bash']), code: z.string().min(1) }))
+      .default([]),
   }),
   docLinks: z.array(docLinkSchema),
   docsCheckedOn: z.string().optional(),
@@ -218,6 +222,88 @@ export const fitSchema = z.object({
 });
 
 /**
+ * Explorer: the "what changed / what are the limits / which feature do I use" reference.
+ * `source` is a doc path (relative to branding.docsBaseUrl) or an absolute URL, like knowledge.json.
+ * Keep every number here traceable to the linked page; `asOf` says when they were last checked.
+ */
+const explorerSchema = z.object({
+  asOf: z.string(),
+  whatsNew: z.array(
+    z.object({
+      id: z.string(),
+      date: z.string(),
+      title: z.string(),
+      detail: z.string(),
+      status: z.enum(['GA', 'Beta', 'Public Preview', 'Documented']),
+      area: z.string(),
+      source: z.string(),
+      module: z.string().optional(),
+    }),
+  ),
+  limits: z.array(
+    z.object({
+      id: z.string(),
+      category: z.string(),
+      name: z.string(),
+      value: z.string(),
+      note: z.string().default(''),
+      source: z.string(),
+    }),
+  ),
+  chooser: z.array(
+    z.object({
+      id: z.string(),
+      need: z.string(),
+      feature: z.string(),
+      why: z.string(),
+      tags: z.array(z.string()).default([]),
+      source: z.string(),
+      module: z.string().optional(),
+    }),
+  ),
+  sizer: z.object({
+    minCu: z.number().positive(),
+    maxFixedCu: z.number().positive(),
+    maxAutoscaleCu: z.number().positive(),
+    maxSpreadCu: z.number().positive(),
+    scaleToZeroMaxCu: z.number().positive(),
+    ramPerCu: z.number().positive(),
+    maxSecondaries: z.number().int().min(1),
+    maxReadReplicas: z.number().int().min(1),
+    minIdleMinutes: z.number().positive(),
+    maxIdleMinutes: z.number().positive(),
+    defaultIdleMinutes: z.number().positive(),
+    /** [cu, approximate max connections]; the nearest entry at or below the configured maximum CU applies. */
+    connections: z.array(z.tuple([z.number(), z.number()])).min(1),
+    /** What a suspend (scale to zero) discards and keeps, as listed on the scale-to-zero page. */
+    suspend: z.object({ loses: z.array(z.string()), keeps: z.array(z.string()) }),
+    presets: z.array(
+      z.object({
+        key: z.string(),
+        label: z.string(),
+        minCu: z.number(),
+        maxCu: z.number(),
+        scaleToZero: z.boolean(),
+        idleMinutes: z.number(),
+        secondaries: z.number().int(),
+        readReplicas: z.number().int(),
+        profileKey: z.string(),
+      }),
+    ),
+    profiles: z.array(
+      z.object({
+        key: z.string(),
+        label: z.string(),
+        description: z.string(),
+        busyHoursPerDay: z.number().min(0).max(24),
+        burstsPerDay: z.number().min(0),
+        loadPct: z.number().min(0).max(100),
+      }),
+    ),
+  }),
+});
+
+/**
  * Deployment settings. These are NOT in app.config.json: databricks.yml `variables:` is their single
  * source, and the bundle exports them to the app as these environment variables
  * (resources.apps.*.config.env). Local dev and tests set them via .env / vitest.config.ts.
@@ -276,6 +362,7 @@ function mergeDeployment(file: FileConfig): AppConfig {
   };
 }
 export type DemoContent = z.infer<typeof demoSchema>;
+export type ExplorerContent = z.infer<typeof explorerSchema>;
 export type FieldkitContent = z.infer<typeof fieldkitContentSchema>;
 export type FitContent = z.infer<typeof fitSchema>;
 export type KnowledgeContent = z.infer<typeof knowledgeSchema>;
@@ -314,10 +401,16 @@ let fitCache: FitContent | null = null;
 
 let knowledgeCache: KnowledgeContent | null = null;
 let pricingCache: PricingContent | null = null;
+let explorerCache: ExplorerContent | null = null;
 
 export function loadKnowledge(): KnowledgeContent {
   if (!knowledgeCache) knowledgeCache = readAndParse('content/knowledge.json', knowledgeSchema);
   return knowledgeCache;
+}
+
+export function loadExplorer(): ExplorerContent {
+  if (!explorerCache) explorerCache = readAndParse('content/explorer.json', explorerSchema);
+  return explorerCache;
 }
 
 export function loadPricing(): PricingContent {

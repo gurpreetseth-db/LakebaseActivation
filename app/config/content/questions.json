@@ -1,5 +1,5 @@
 {
-  "$comment": "EDITABLE Q&A BANK. 52 knowledge-check questions across 8 modules. Each question: id, moduleKey, type (concept|fact|applied|scenario|gotcha), prompt, 4 choices (A-D), correctAnswer, explanation. Edit freely and republish \u2014 the server loads this file and strips correctAnswer before sending questions to the browser; grading happens server-side.",
+  "$comment": "EDITABLE Q&A BANK. 63 knowledge-check questions across 8 modules. Each question: id, moduleKey, type (concept|fact|applied|scenario|gotcha), prompt, 4 choices (A-D), correctAnswer, explanation. Edit freely and republish \u2014 the server loads this file and strips correctAnswer before sending questions to the browser; grading happens server-side.",
 
   "questions": [
     {
@@ -546,7 +546,7 @@
         { "key": "D", "text": "1 year" }
       ],
       "correctAnswer": "C",
-      "explanation": "History retention is up to 30 days, which bounds how far back instant restore and point-in-time branching can reach."
+      "explanation": "The history window is configurable from 2 to 30 days (default 7) and 30 days is the maximum, which bounds how far back instant restore and point-in-time branching can reach."
     },
     {
       "id": "7.6", "moduleKey": "operations", "type": "scenario",
@@ -632,6 +632,138 @@
       ],
       "correctAnswer": "B",
       "explanation": "Production security combines OAuth-backed roles, row-level security for tenant isolation, least-privilege GRANTs, and dedicated per-app roles rather than shared elevated accounts."
+    },
+    {
+      "id": "1.7", "moduleKey": "fundamentals", "type": "fact",
+      "prompt": "Which Postgres major versions can a new Lakebase project use, and which is the default?",
+      "choices": [
+        { "key": "A", "text": "Only Postgres 17, which is the default" },
+        { "key": "B", "text": "Postgres 14 to 16, with 15 as the default" },
+        { "key": "C", "text": "Postgres 16, 17, 18 and 19, with 18 as the default" },
+        { "key": "D", "text": "Postgres 16 and 17, with 16 as the default" }
+      ],
+      "correctAnswer": "C",
+      "explanation": "The current documentation lists Postgres 16, 17, 18 and 19, with 18 as the default. Some features and extensions are not available on 19, and Change Data Feed supports 16, 17 and 18, so check version support before choosing."
+    },
+    {
+      "id": "3.8", "moduleKey": "app-dev", "type": "gotcha",
+      "prompt": "You send Data API reads to a high-availability secondary's read-only (-ro) host and they fail. What should you use to offload reads from the primary?",
+      "choices": [
+        { "key": "A", "text": "Raise the primary's maximum CU" },
+        { "key": "B", "text": "Add a second Data API role named authenticator_ro" },
+        { "key": "C", "text": "A read replica, using its own Data API URL" },
+        { "key": "D", "text": "Switch the table to a synced table" }
+      ],
+      "correctAnswer": "C",
+      "explanation": "The high-availability read-only host does not serve the Data API. Read replicas do: send reads to the replica's own URL. Writes sent there fail with HTTP 405 (error 25006), and requests to the primary URL always run on the primary."
+    },
+    {
+      "id": "4.8", "moduleKey": "data-integration", "type": "fact",
+      "prompt": "What is the current stage of Lakebase Change Data Feed, and what has to happen before you can use it?",
+      "choices": [
+        { "key": "A", "text": "Public Preview; a workspace admin enables it from the Previews page" },
+        { "key": "B", "text": "Generally available; it is always on for every project" },
+        { "key": "C", "text": "Private Preview; you need a Databricks engineer to turn it on" },
+        { "key": "D", "text": "Deprecated; use Lakehouse Sync instead" }
+      ],
+      "correctAnswer": "A",
+      "explanation": "The documentation says Lakebase Change Data Feed is in Public Preview and a workspace admin enables it from the Previews page. Older material uses the name Lakehouse Sync for the same capability."
+    },
+    {
+      "id": "4.9", "moduleKey": "data-integration", "type": "gotcha",
+      "prompt": "A column is added to a table that Change Data Feed is already replicating. What happens?",
+      "choices": [
+        { "key": "A", "text": "The new column is ignored until you restart the feed" },
+        { "key": "B", "text": "The feed stops and must be recreated" },
+        { "key": "C", "text": "The column is added to the history table with no other effect" },
+        { "key": "D", "text": "The table is re-snapshotted into its history table" }
+      ],
+      "correctAnswer": "D",
+      "explanation": "Adding or dropping a column, or changing a column's type, triggers a full re-snapshot of that table. Renaming a table is different: the feed keeps running and the history table keeps its original name."
+    },
+    {
+      "id": "5.8", "moduleKey": "performance", "type": "fact",
+      "prompt": "What is the largest size autoscaling supports, and what do you use above it?",
+      "choices": [
+        { "key": "A", "text": "32 CU; above that, read replicas" },
+        { "key": "B", "text": "16 CU; above that, high availability" },
+        { "key": "C", "text": "64 CU; larger workloads use a fixed-size compute" },
+        { "key": "D", "text": "112 CU; there is no fixed-size option" }
+      ],
+      "correctAnswer": "C",
+      "explanation": "Autoscaling is available up to 64 CU (128 GB), with the maximum minus the minimum no more than 16 CU. Larger workloads use fixed-size computes, which go up to 112 CU. Scale to zero is a separate limit: a maximum of 32 CU or less."
+    },
+    {
+      "id": "5.9", "moduleKey": "performance", "type": "gotcha",
+      "prompt": "A compute scales to zero and wakes on the next query. Which of these is lost during the suspend?",
+      "choices": [
+        { "key": "A", "text": "Table data in the primary branch" },
+        { "key": "B", "text": "Connection strings and credentials" },
+        { "key": "C", "text": "Cumulative table statistics" },
+        { "key": "D", "text": "Prepared statements and temporary tables" }
+      ],
+      "correctAnswer": "D",
+      "explanation": "A suspend discards the cache, temporary tables, prepared statements, session settings, connection pools and pg_stat_statements data. Your data, connection strings, credentials and cumulative statistics are kept, and an autoscaling compute restarts at its minimum size."
+    },
+    {
+      "id": "6.8", "moduleKey": "ai-ml", "type": "gotcha",
+      "prompt": "What should you know before turning on Lakebase Search for a project?",
+      "choices": [
+        { "key": "A", "text": "It cannot be undone and it restarts every compute in the project" },
+        { "key": "B", "text": "You can switch it off again from Settings at any time" },
+        { "key": "C", "text": "It only affects the branch you enable it on" },
+        { "key": "D", "text": "It requires Postgres 19" }
+      ],
+      "correctAnswer": "A",
+      "explanation": "Enabling Lakebase Search is irreversible and restarts all computes in the project, dropping active connections. It needs Postgres 16 or later. Try it on a throw-away project first, and build BM25 indexes after loading data."
+    },
+    {
+      "id": "7.7", "moduleKey": "operations", "type": "gotcha",
+      "prompt": "You have restored from history several times and the next restore is refused. What is the most likely reason?",
+      "choices": [
+        { "key": "A", "text": "The restore window has expired" },
+        { "key": "B", "text": "Restore only works once per day" },
+        { "key": "C", "text": "A project allows 3 root branches and each restore creates one" },
+        { "key": "D", "text": "The production branch is protected" }
+      ],
+      "correctAnswer": "C",
+      "explanation": "An instant restore creates a new root branch, and a project is limited to 3 root branches. Delete root branches you no longer need before restoring again."
+    },
+    {
+      "id": "7.8", "moduleKey": "operations", "type": "fact",
+      "prompt": "What does Schema diff compare?",
+      "choices": [
+        { "key": "A", "text": "The data in two branches, row by row" },
+        { "key": "B", "text": "The compute settings of two branches" },
+        { "key": "C", "text": "The permissions on two roles" },
+        { "key": "D", "text": "The DDL of a branch against its parent, schema only and not data" }
+      ],
+      "correctAnswer": "D",
+      "explanation": "Schema diff shows the DDL differences between a child branch and its base, per database, side by side. It compares schema only, so use it to review a migration before promoting it."
+    },
+    {
+      "id": "7.9", "moduleKey": "operations", "type": "fact",
+      "prompt": "How does a project get Lakebase disaster recovery, and how is failover triggered?",
+      "choices": [
+        { "key": "A", "text": "Apply through your Databricks account team; failover is always manual" },
+        { "key": "B", "text": "Turn it on in project settings; failover is automatic" },
+        { "key": "C", "text": "Add a read replica in another region; failover is automatic" },
+        { "key": "D", "text": "Enable high availability with four secondaries; failover is manual" }
+      ],
+      "correctAnswer": "A",
+      "explanation": "Disaster recovery is enabled for an account after you apply through your Databricks account team. It replicates to a secondary workspace in another region and failover is always manual. Cross-region read replicas and switchover are not supported."
+    },
+    {
+      "id": "8.7", "moduleKey": "security", "type": "gotcha",
+      "prompt": "A table has row-level security, but a view over it shows every row to Data API users. What is the cause and the fix?",
+      "choices": [
+        { "key": "A", "text": "The authenticator role bypasses all policies; revoke it" },
+        { "key": "B", "text": "Policies only apply to INSERT; add a SELECT policy" },
+        { "key": "C", "text": "Views bypass RLS by default; create the view with security_invoker = true" },
+        { "key": "D", "text": "The policy uses current_user; use session_user instead" }
+      ],
+      "correctAnswer": "C",
+      "explanation": "A view runs with its owner's rights, so it bypasses RLS unless it is created with `security_invoker = true` (or the table forces RLS). Table owners and BYPASSRLS roles are also exempt."
     }
   ]
 }

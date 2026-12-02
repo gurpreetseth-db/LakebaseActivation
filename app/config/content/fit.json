@@ -8,7 +8,7 @@
       "prompt": "What is the primary workload?",
       "options": [
         { "key": "oltp", "label": "Transactional app, agent state, or low-latency feature/data serving", "flag": "green", "note": "" },
-        { "key": "mixed", "label": "Transactional plus a meaningful amount of analytical querying on the same database", "flag": "yellow", "note": "Keep heavy analytics in the lakehouse; use synced tables or Lakehouse Sync instead of scanning the operational database." },
+        { "key": "mixed", "label": "Transactional plus a meaningful amount of analytical querying on the same database", "flag": "yellow", "note": "Keep heavy analytics in the lakehouse; use synced tables or Change Data Feed (Public Preview) instead of scanning the operational database." },
         { "key": "olap", "label": "Large-scale reporting or OLAP directly on the operational database", "flag": "red", "note": "Lakebase is an OLTP database. Run analytical workloads on the lakehouse instead of splitting data across branches or projects to work around limits." }
       ]
     },
@@ -36,7 +36,7 @@
       "options": [
         { "key": "small", "label": "Under about 2 TB", "flag": "green", "note": "" },
         { "key": "medium", "label": "2 TB to 8 TB", "flag": "yellow", "note": "Within limits, but plan capacity, backups and restore windows carefully." },
-        { "key": "large", "label": "More than 8 TB", "flag": "red", "note": "Exceeds the per-branch logical data limit; consider archiving cold data or partitioning by workload." }
+        { "key": "large", "label": "More than 8 TB", "flag": "red", "note": "Compare with your branch's storage quota, which is adjustable on request (earlier material cites 8 TB of logical data). Ask your Databricks contact before committing, and consider archiving cold data or splitting by workload." }
       ]
     },
     {
@@ -70,7 +70,7 @@
       "prompt": "Is Lakebase available in the required cloud region?",
       "options": [
         { "key": "yes", "label": "Yes, confirmed", "flag": "green", "note": "" },
-        { "key": "unknown", "label": "Not checked yet", "flag": "yellow", "note": "Check the current regional availability list before positioning a date." },
+        { "key": "unknown", "label": "Not checked yet", "flag": "yellow", "note": "The AWS documentation lists 15 regions, including ap-southeast-2 (Sydney); check Azure regions in the Azure Databricks documentation. A project lives in its workspace's region and cannot be moved." },
         { "key": "no", "label": "No", "flag": "red", "note": "Data residency may rule it out until the region is supported." }
       ]
     }

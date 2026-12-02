@@ -26,7 +26,9 @@ interface Turn {
 
 const SUGGESTIONS = [
   'How does scale to zero work and what is the default timeout?',
-  'When should I use synced tables versus Lakehouse Sync?',
+  'When should I use synced tables versus Change Data Feed?',
+  'What changed in Lakebase recently?',
+  'What is the biggest compute size autoscaling supports?',
   'Why do I get permission denied for my app schema?',
   'What workloads is Lakebase not a good fit for?',
 ];

@@ -73,7 +73,7 @@ variables:
     description: "Embedding serving endpoint (the app is granted CAN_QUERY on it). Without it the assistant uses keyword search."
     default: databricks-gte-large-en
 
-  # ---- Lakehouse Sync (optional, Beta; used only by `bundle run enable_lakehouse_sync`, not by the app) ----
+  # ---- Lakebase Change Data Feed, formerly called Lakehouse Sync (optional, Public Preview; used only by `bundle run enable_lakehouse_sync`, not by the app) ----
   lakehouse_sync_catalog:
     description: "Unity Catalog catalog to stream the Postgres schema into. Empty = feature unused."
     default: ""

@@ -13,6 +13,7 @@ import {
   BotMessageSquare,
   ChevronDown,
   CircleDollarSign,
+  Compass,
   ClipboardCheck,
   Database,
   Presentation,
@@ -33,6 +34,7 @@ import { DemoPage } from '@/pages/DemoPage';
 import { FitPage } from '@/pages/FitPage';
 import { AskPage } from '@/pages/AskPage';
 import { PricingPage } from '@/pages/PricingPage';
+import { ExplorerPage } from '@/pages/ExplorerPage';
 import { AdminPage } from '@/pages/AdminPage';
 import { PrivacyPage } from '@/pages/PrivacyPage';
 import { LeaderboardPage } from '@/pages/LeaderboardPage';
@@ -56,6 +58,7 @@ function NavLinks() {
   const { config, isAdmin } = useAppData();
   const items: NavItem[] = [
     { to: '/', label: 'Dashboard', icon: LayoutDashboard, end: true },
+    { to: '/explorer', label: 'Explorer', icon: Compass },
     { to: '/ask', label: 'Ask Lakebase', icon: BotMessageSquare },
     ...(config.fieldkit.enabled ? [{ to: '/fieldkit', label: 'Field Kit', icon: Presentation }] : []),
     { to: '/demo', label: 'Demo', icon: PlayCircle },
@@ -177,6 +180,7 @@ const router = createBrowserRouter([
     children: [
       { path: '/', element: <Dashboard /> },
       { path: '/module/:moduleKey', element: <ModulePage /> },
+      { path: '/explorer', element: <ExplorerPage /> },
       { path: '/ask', element: <AskPage /> },
       { path: '/fieldkit', element: <FieldKitPage /> },
       { path: '/fieldkit/:section', element: <FieldKitPage /> },

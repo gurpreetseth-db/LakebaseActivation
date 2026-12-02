@@ -4,7 +4,15 @@
  * stable id and a content hash so unchanged chunks are never re-embedded.
  */
 import { createHash } from 'node:crypto';
-import type { AppConfig, DemoContent, FitContent, KnowledgeContent, ModulesContent, Question } from '../content/loader.js';
+import type {
+  AppConfig,
+  DemoContent,
+  ExplorerContent,
+  FitContent,
+  KnowledgeContent,
+  ModulesContent,
+  Question,
+} from '../content/loader.js';
 import type { PublicFieldkit } from '../content/fieldkit.js';
 
 export interface DocRef {
@@ -57,10 +65,12 @@ export function buildChunks(input: {
   fit: FitContent;
   demo: DemoContent;
   knowledge: KnowledgeContent;
+  /** What's new, limits and the scenario chooser, so the assistant knows the latest facts. */
+  explorer?: ExplorerContent;
   /** Already filtered to approved slides (use loadPublicFieldkit). */
   fieldkit?: PublicFieldkit;
 }): Chunk[] {
-  const { config, modules, questions, fit, demo, knowledge, fieldkit } = input;
+  const { config, modules, questions, fit, demo, knowledge, explorer, fieldkit } = input;
   const chunks: Chunk[] = [];
   const base = config.branding.docsBaseUrl;
   const moduleDocs = (key: string): DocRef[] =>
@@ -85,9 +95,32 @@ export function buildChunks(input: {
         chunks.push(make(`docs:${meta.key}:${i}`, `Documentation summary: ${meta.title}`, `${meta.title} — documentation summary`, part, moduleDocs(meta.key))),
       );
     }
+    const snippets = m.lab.snippets.map((sn) => `${sn.label} (${sn.language}):\n${sn.code}`).join('\n\n');
     chunks.push(
-      make(`lab:${meta.key}`, `Lab: ${meta.title}`, m.lab.title, `${m.lab.intro}\n${m.lab.steps.map((s, i) => `${i + 1}. ${s}`).join('\n')}`, moduleDocs(meta.key)),
+      make(
+        `lab:${meta.key}`,
+        `Lab: ${meta.title}`,
+        m.lab.title,
+        `${m.lab.intro}\n${m.lab.steps.map((s, i) => `${i + 1}. ${s}`).join('\n')}${snippets ? `\n\nCommands:\n${snippets}` : ''}`,
+        moduleDocs(meta.key),
+      ),
     );
+  }
+
+  if (explorer) {
+    const docRef = (source: string): DocRef[] => [{ label: 'Documentation', url: resolveDoc(base, source) }];
+    for (const n of explorer.whatsNew) {
+      chunks.push(make(`new:${n.id}`, `What's new (${n.status})`, n.title, `${n.title} [${n.status}, ${n.area}, ${n.date}]\n${n.detail}`, docRef(n.source)));
+    }
+    const byCategory = new Map<string, typeof explorer.limits>();
+    for (const l of explorer.limits) byCategory.set(l.category, [...(byCategory.get(l.category) ?? []), l]);
+    for (const [category, rows] of byCategory) {
+      const text = rows.map((l) => `${l.name}: ${l.value}${l.note ? `. ${l.note}` : ''}`).join('\n');
+      chunks.push(make(`limits:${category}`, 'Limits at a glance', `Limits: ${category}`, text, docRef(rows[0].source)));
+    }
+    for (const c of explorer.chooser) {
+      chunks.push(make(`choose:${c.id}`, 'Which feature?', c.need, `Need: ${c.need}\nUse: ${c.feature}\n${c.why}`, docRef(c.source)));
+    }
   }
 
   for (const q of questions) {
