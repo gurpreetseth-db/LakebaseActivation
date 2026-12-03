@@ -1,0 +1,645 @@
+{
+  "$comment": "Explorer content: what changed, limits at a glance, a scenario-to-feature chooser, and the compute sizer rules. Every figure is taken from the page named in `source` (a doc path under branding.docsBaseUrl, or an absolute URL) and was checked on `asOf`. Update the value AND asOf together. status 'Documented' means the page describes the feature without a stage label. Validated at startup by server/content/loader.ts.",
+  "asOf": "2026-12-02",
+  "whatsNew": [
+    {
+      "id": "streaming-sink-ga",
+      "date": "2026-11-17",
+      "title": "Lakebase streaming sink is generally available",
+      "detail": "A streaming sink for writing to Lakebase. Adds Trigger.AvailableNow() on serverless jobs and notebooks; on Databricks Runtime 19+ it also adds merge strategies and additive schema evolution. Writing to an external PostgreSQL database through a Unity Catalog connection is in Public Preview.",
+      "status": "GA",
+      "area": "Integration",
+      "source": "https://docs.databricks.com/aws/en/release-notes/product/2026/november",
+      "module": "data-integration"
+    },
+    {
+      "id": "sink-merge-strategies",
+      "date": "2026-11-03",
+      "title": "Control Lakebase sink upserts with merge strategies",
+      "detail": "Choose how an upsert updates each column: keep the first or last value, ignore nulls, or select by an ordering column. Requires Databricks Runtime 19 or above.",
+      "status": "Documented",
+      "area": "Integration",
+      "source": "https://docs.databricks.com/aws/en/release-notes/product/2026/november",
+      "module": "data-integration"
+    },
+    {
+      "id": "ai-search-synced",
+      "date": "2026-09-24",
+      "title": "ai_search can search Lakebase synced tables",
+      "detail": "With Lakebase Search enabled, ai_search can retrieve from synced tables on its own or together with vector_search sources.",
+      "status": "Beta",
+      "area": "AI",
+      "source": "https://docs.databricks.com/aws/en/release-notes/product/2026/september",
+      "module": "ai-ml"
+    },
+    {
+      "id": "agent-memory-beta",
+      "date": "2026-09-16",
+      "title": "Managed agent memory and sessions",
+      "detail": "Two Lakebase-backed managed stores: durable long-term agent memory with semantic search, and durable conversation history.",
+      "status": "Beta",
+      "area": "AI",
+      "source": "https://docs.databricks.com/aws/en/release-notes/product/2026/september",
+      "module": "ai-ml"
+    },
+    {
+      "id": "postgres-19",
+      "date": "Current docs",
+      "title": "Postgres 16, 17, 18 and 19; 18 is the default",
+      "detail": "New projects default to Postgres 18. Some features are not available on 19 (for example pg_graphql and pg_jsonschema), and Change Data Feed supports 16, 17 and 18.",
+      "status": "Documented",
+      "area": "Core",
+      "source": "/manage-projects/",
+      "module": "first-project"
+    },
+    {
+      "id": "autoscale-64",
+      "date": "Current docs",
+      "title": "Autoscaling up to 64 CU; fixed sizes up to 112 CU",
+      "detail": "Autoscaling covers computes up to 64 CU (128 GB) with a maximum-minus-minimum spread of 16 CU. Scale to zero still needs a maximum of 32 CU or less. Larger workloads use fixed-size computes.",
+      "status": "Documented",
+      "area": "Performance",
+      "source": "/autoscaling/",
+      "module": "performance"
+    },
+    {
+      "id": "regions-15",
+      "date": "Current docs",
+      "title": "15 AWS regions listed, including Sydney",
+      "detail": "us-east-1, us-east-2, us-west-2, ca-central-1, sa-east-1, eu-central-1, eu-west-1, eu-west-2, eu-west-3, ap-south-1, ap-southeast-1, ap-southeast-2, ap-southeast-3, ap-northeast-1 and ap-northeast-2. A project is created in its workspace's region and the region cannot change. Azure regions are listed in the Azure Databricks documentation.",
+      "status": "Documented",
+      "area": "Core",
+      "source": "/manage-projects/",
+      "module": "fundamentals"
+    },
+    {
+      "id": "search-extensions",
+      "date": "Current docs",
+      "title": "Lakebase Search: vector, BM25 and hybrid in Postgres",
+      "detail": "lakebase_vector (ANN, a companion to pgvector), lakebase_text (BM25) and lakebase_tokenizer. Enable it under Settings > Lakebase Search: this is irreversible and restarts every compute in the project.",
+      "status": "Documented",
+      "area": "AI",
+      "source": "/lakebase-search/",
+      "module": "ai-ml"
+    },
+    {
+      "id": "synced-new",
+      "date": "Current docs",
+      "title": "Synced tables: automatic CDF, direct writes, custom type mappings",
+      "detail": "Automatic change data feed computes changes at read time, so the source needs no write-time CDF. LTAP Direct Writes (opt-in at creation) speeds up bulk loads. You can override column types at creation, and Unity Catalog records table lineage from the source to the synced table.",
+      "status": "Documented",
+      "area": "Integration",
+      "source": "/sync-tables/",
+      "module": "data-integration"
+    },
+    {
+      "id": "cdf-preview",
+      "date": "Current docs",
+      "title": "Lakebase Change Data Feed is in Public Preview",
+      "detail": "Postgres changes land in Unity Catalog Delta tables named lb_<table>_history, flushed about every 15 seconds. A workspace admin enables it from the Previews page. Source tables need REPLICA IDENTITY FULL. The docs call it Change Data Feed; older material says Lakehouse Sync.",
+      "status": "Public Preview",
+      "area": "Integration",
+      "source": "/lakebase-cdf/",
+      "module": "data-integration"
+    },
+    {
+      "id": "schema-diff",
+      "date": "Current docs",
+      "title": "Schema diff between branches",
+      "detail": "Compare the DDL of a child branch with its parent, per database, side by side. It compares schema only, not data: review a migration before you promote it.",
+      "status": "Documented",
+      "area": "Operations",
+      "source": "/manage-branches/",
+      "module": "operations"
+    },
+    {
+      "id": "restore-window",
+      "date": "Current docs",
+      "title": "Restore window is 2 to 30 days (default 7)",
+      "detail": "Instant restore creates a new root branch from a point inside the window; your original branch is untouched. A project allows 3 root branches, so delete unused ones before restoring again.",
+      "status": "Documented",
+      "area": "Operations",
+      "source": "/point-in-time-restore/",
+      "module": "operations"
+    },
+    {
+      "id": "dr-by-application",
+      "date": "Current docs",
+      "title": "Disaster recovery is enabled through your account team",
+      "detail": "Replication to a secondary workspace in another region is periodic and failover is always manual. Unreplicated transactions are kept as recovery branches. Cross-region read replicas and switchover are not supported.",
+      "status": "Documented",
+      "area": "Operations",
+      "source": "/disaster-recovery/",
+      "module": "operations"
+    },
+    {
+      "id": "data-api-replicas",
+      "date": "Current docs",
+      "title": "Data API reads can go to a read replica",
+      "detail": "Send read requests to a replica's own URL to offload the primary; writes there fail with HTTP 405 and error 25006. The high-availability read-only host does not serve the Data API.",
+      "status": "Documented",
+      "area": "App development",
+      "source": "/data-api/",
+      "module": "app-dev"
+    }
+  ],
+  "limits": [
+    {
+      "id": "projects",
+      "category": "Projects",
+      "name": "Projects per workspace",
+      "value": "1,000",
+      "note": "A deleted project is soft-deleted for 7 days, and its id is reserved for 7 days.",
+      "source": "/manage-projects/"
+    },
+    {
+      "id": "pg-versions",
+      "category": "Projects",
+      "name": "Postgres versions",
+      "value": "16, 17, 18, 19 (default 18)",
+      "note": "Some features are not available on 19.",
+      "source": "/manage-projects/"
+    },
+    {
+      "id": "branches",
+      "category": "Branches",
+      "name": "Branches per project",
+      "value": "500",
+      "note": "Branch creation time does not depend on database size (copy-on-write).",
+      "source": "/manage-projects/"
+    },
+    {
+      "id": "root-branches",
+      "category": "Branches",
+      "name": "Root branches per project",
+      "value": "3",
+      "note": "A restore creates a new root branch.",
+      "source": "/manage-projects/"
+    },
+    {
+      "id": "protected",
+      "category": "Branches",
+      "name": "Protected branches per project",
+      "value": "1",
+      "note": "Cannot be deleted, reset or archived for inactivity.",
+      "source": "/manage-projects/"
+    },
+    {
+      "id": "ttl",
+      "category": "Branches",
+      "name": "Maximum branch expiry",
+      "value": "30 days",
+      "note": "Expiring branches are billed only for changed data; permanent branches are billed for their full size.",
+      "source": "/manage-branches/"
+    },
+    {
+      "id": "snapshots",
+      "category": "Branches",
+      "name": "Manual snapshots",
+      "value": "10",
+      "source": "/manage-projects/"
+    },
+    {
+      "id": "active",
+      "category": "Compute",
+      "name": "Concurrently active computes",
+      "value": "20",
+      "note": "The default branch is exempt.",
+      "source": "/manage-projects/"
+    },
+    {
+      "id": "cu-range",
+      "category": "Compute",
+      "name": "Compute size",
+      "value": "0.5 to 112 CU",
+      "note": "2 GB of RAM per CU.",
+      "source": "/manage-projects/"
+    },
+    {
+      "id": "autoscale-max",
+      "category": "Compute",
+      "name": "Autoscaling ceiling",
+      "value": "64 CU",
+      "note": "Larger workloads use a fixed size.",
+      "source": "/autoscaling/"
+    },
+    {
+      "id": "spread",
+      "category": "Compute",
+      "name": "Autoscaling spread (max minus min)",
+      "value": "16 CU",
+      "source": "/autoscaling/"
+    },
+    {
+      "id": "stz-max",
+      "category": "Compute",
+      "name": "Scale to zero needs a maximum of",
+      "value": "32 CU or less",
+      "source": "/scale-to-zero/"
+    },
+    {
+      "id": "stz-timeout",
+      "category": "Compute",
+      "name": "Scale-to-zero idle timeout",
+      "value": "60 seconds to 7 days",
+      "note": "The production branch defaults to 24 hours.",
+      "source": "/scale-to-zero/"
+    },
+    {
+      "id": "wake",
+      "category": "Compute",
+      "name": "Wake-up from a suspend",
+      "value": "A few hundred milliseconds",
+      "note": "Still retry the first connection. An autoscaling compute restarts at its minimum size.",
+      "source": "/scale-to-zero/"
+    },
+    {
+      "id": "replicas",
+      "category": "Availability",
+      "name": "Read replicas per branch",
+      "value": "6",
+      "note": "Asynchronous, so eventually consistent. They share storage: no extra storage cost.",
+      "source": "/read-replicas/"
+    },
+    {
+      "id": "ha",
+      "category": "Availability",
+      "name": "High availability",
+      "value": "1 primary + 1 to 3 secondaries",
+      "note": "Secondaries are in other availability zones. Scale to zero must be off.",
+      "source": "/manage-high-availability/"
+    },
+    {
+      "id": "history",
+      "category": "Recovery",
+      "name": "Restore (history) window",
+      "value": "2 to 30 days, default 7",
+      "note": "Applies to every branch in the project; a longer window uses more storage.",
+      "source": "/point-in-time-restore/"
+    },
+    {
+      "id": "roles",
+      "category": "Database",
+      "name": "Postgres roles per branch",
+      "value": "500",
+      "source": "/manage-projects/"
+    },
+    {
+      "id": "databases",
+      "category": "Database",
+      "name": "Databases per branch",
+      "value": "500",
+      "source": "/manage-projects/"
+    },
+    {
+      "id": "storage",
+      "category": "Database",
+      "name": "Storage quota per branch",
+      "value": "Adjustable on request",
+      "note": "Earlier material cites 8 TB of logical data; ask your Databricks contact for the current quota.",
+      "source": "/manage-projects/"
+    },
+    {
+      "id": "token",
+      "category": "Connections",
+      "name": "OAuth credential lifetime",
+      "value": "1 hour",
+      "note": "Pools must refresh the credential; native Postgres passwords do not expire.",
+      "source": "/connect-psql/"
+    },
+    {
+      "id": "sync-tables",
+      "category": "Synced tables",
+      "name": "Synced tables per source",
+      "value": "Up to 20",
+      "source": "/sync-tables/"
+    },
+    {
+      "id": "sync-conns",
+      "category": "Synced tables",
+      "name": "Connections per sync",
+      "value": "Up to 16",
+      "note": "Counted against the project's connection limit.",
+      "source": "/sync-tables/"
+    },
+    {
+      "id": "sync-rate",
+      "category": "Synced tables",
+      "name": "Sync throughput",
+      "value": "About 150 rows/s per CU (triggered, continuous); up to 2,000 rows/s per CU (snapshot)",
+      "source": "/sync-tables/"
+    },
+    {
+      "id": "cdf-flush",
+      "category": "Change Data Feed",
+      "name": "Flush interval",
+      "value": "About 15 seconds",
+      "note": "One source database per feed; partitioned tables are not supported.",
+      "source": "/lakebase-cdf/"
+    }
+  ],
+  "chooser": [
+    {
+      "id": "migration",
+      "need": "I want to test a risky schema migration without touching production",
+      "feature": "A branch with an expiry",
+      "why": "A copy-on-write branch is created instantly whatever the data size. Set an expiry (up to 30 days) so it cleans itself up and is billed only for changed data, then use Schema diff to review the change before applying it.",
+      "tags": [
+        "dev",
+        "branch",
+        "migration",
+        "test"
+      ],
+      "source": "/manage-branches/",
+      "module": "operations"
+    },
+    {
+      "id": "undo",
+      "need": "Someone ran a bad delete or migration and I need the data back",
+      "feature": "Instant restore (point-in-time)",
+      "why": "Pick a time inside the restore window (2 to 30 days, default 7). It creates a new root branch, so you can validate the data and copy rows back before repointing anything.",
+      "tags": [
+        "recovery",
+        "restore",
+        "undo"
+      ],
+      "source": "/point-in-time-restore/",
+      "module": "operations"
+    },
+    {
+      "id": "reads",
+      "need": "Heavy reads are slowing down the primary",
+      "feature": "Read replicas",
+      "why": "Up to 6 per branch, created in seconds on the same storage, so no copy and no extra storage. They are eventually consistent. Data API reads can target a replica's URL.",
+      "tags": [
+        "scale",
+        "reads",
+        "performance"
+      ],
+      "source": "/read-replicas/",
+      "module": "performance"
+    },
+    {
+      "id": "az",
+      "need": "We must survive an availability-zone or compute failure",
+      "feature": "High availability",
+      "why": "Add 1 to 3 secondaries in other availability zones for automatic failover. Scale to zero must be off, and secondaries cannot scale below the primary's current size.",
+      "tags": [
+        "availability",
+        "failover",
+        "resilience"
+      ],
+      "source": "/manage-high-availability/",
+      "module": "operations"
+    },
+    {
+      "id": "region",
+      "need": "We must survive a whole-region outage",
+      "feature": "Disaster recovery",
+      "why": "Periodic replication to a secondary workspace in another region with manual failover. Enabled through your Databricks account team; synced tables and Change Data Feed need reconfiguring after failover.",
+      "tags": [
+        "availability",
+        "region",
+        "dr"
+      ],
+      "source": "/disaster-recovery/",
+      "module": "operations"
+    },
+    {
+      "id": "lake-to-app",
+      "need": "My app must serve lakehouse (Delta) data with low latency",
+      "feature": "Synced tables",
+      "why": "Sync a Unity Catalog table into Postgres in Snapshot, Triggered or Continuous mode. Treat the Postgres copy as read-only. With Automatic CDF the source does not need write-time change data feed.",
+      "tags": [
+        "integration",
+        "reverse etl",
+        "delta",
+        "serving"
+      ],
+      "source": "/sync-tables/",
+      "module": "data-integration"
+    },
+    {
+      "id": "app-to-lake",
+      "need": "I want operational changes in the lakehouse for analytics or audit",
+      "feature": "Lakebase Change Data Feed (Public Preview)",
+      "why": "Every insert, update and delete lands in an lb_<table>_history Delta table about every 15 seconds. Set REPLICA IDENTITY FULL on source tables, and have a workspace admin enable it from the Previews page.",
+      "tags": [
+        "integration",
+        "cdc",
+        "audit",
+        "delta"
+      ],
+      "source": "/lakebase-cdf/",
+      "module": "data-integration"
+    },
+    {
+      "id": "search",
+      "need": "I need semantic and keyword search over my rows",
+      "feature": "Lakebase Search (vector, BM25, hybrid)",
+      "why": "lakebase_vector for semantic search, lakebase_text for BM25, and Reciprocal Rank Fusion to combine them. Enabling it is irreversible and restarts all computes, so do it on a branch first.",
+      "tags": [
+        "ai",
+        "rag",
+        "vector",
+        "search"
+      ],
+      "source": "/lakebase-search/",
+      "module": "ai-ml"
+    },
+    {
+      "id": "http",
+      "need": "A web or mobile client must read and write tables over HTTP",
+      "feature": "The Data API with row-level security",
+      "why": "PostgREST-compatible, authenticated with Databricks OAuth tokens. Create a Postgres role per identity, grant it to authenticator, and enable RLS: without it every authenticated user can read every row they can access.",
+      "tags": [
+        "app",
+        "api",
+        "rest",
+        "security"
+      ],
+      "source": "/data-api/",
+      "module": "app-dev"
+    },
+    {
+      "id": "app-secret",
+      "need": "My Databricks App needs database credentials without secrets in code",
+      "feature": "The postgres app resource",
+      "why": "Bind the project as an app resource. The platform creates the service principal's Postgres role and injects the connection variables. Deploy before running locally so the app owns its schema.",
+      "tags": [
+        "app",
+        "apps",
+        "credentials"
+      ],
+      "source": "/databricks-apps/",
+      "module": "app-dev"
+    },
+    {
+      "id": "idle",
+      "need": "Dev and demo databases sit idle but I am paying for them",
+      "feature": "Scale to zero",
+      "why": "Idle compute suspends and wakes in a few hundred milliseconds. Default idle timeout is 24 hours on the production branch; set it between 60 seconds and 7 days. Works for a maximum of 32 CU or less.",
+      "tags": [
+        "cost",
+        "idle",
+        "dev"
+      ],
+      "source": "/scale-to-zero/",
+      "module": "performance"
+    },
+    {
+      "id": "olap",
+      "need": "I want to run big reporting queries on the operational database",
+      "feature": "Not Lakebase: use the lakehouse",
+      "why": "Lakebase is OLTP. Stream changes into Delta with Change Data Feed and run analytics there instead of splitting data across branches or projects to dodge limits.",
+      "tags": [
+        "analytics",
+        "olap",
+        "anti-pattern"
+      ],
+      "source": "/use-cases/",
+      "module": "fundamentals"
+    }
+  ],
+  "sizer": {
+    "minCu": 0.5,
+    "maxFixedCu": 112,
+    "maxAutoscaleCu": 64,
+    "maxSpreadCu": 16,
+    "scaleToZeroMaxCu": 32,
+    "ramPerCu": 2,
+    "maxSecondaries": 3,
+    "maxReadReplicas": 6,
+    "minIdleMinutes": 1,
+    "maxIdleMinutes": 10080,
+    "defaultIdleMinutes": 1440,
+    "connections": [
+      [
+        0.5,
+        104
+      ],
+      [
+        1,
+        209
+      ],
+      [
+        4,
+        839
+      ],
+      [
+        8,
+        1678
+      ],
+      [
+        16,
+        3357
+      ],
+      [
+        32,
+        4000
+      ]
+    ],
+    "profiles": [
+      {
+        "key": "office",
+        "label": "Business-hours app",
+        "description": "Busy about 9 hours a day, quiet overnight.",
+        "busyHoursPerDay": 9,
+        "burstsPerDay": 1,
+        "loadPct": 50
+      },
+      {
+        "key": "bursty",
+        "label": "Bursty internal tool",
+        "description": "Six short bursts a day, about 3 busy hours in total.",
+        "busyHoursPerDay": 3,
+        "burstsPerDay": 6,
+        "loadPct": 40
+      },
+      {
+        "key": "always",
+        "label": "Always-on API",
+        "description": "Steady traffic around the clock.",
+        "busyHoursPerDay": 24,
+        "burstsPerDay": 0,
+        "loadPct": 50
+      },
+      {
+        "key": "batch",
+        "label": "Nightly batch, light day",
+        "description": "A heavy 4-hour batch window, two quiet bursts otherwise.",
+        "busyHoursPerDay": 4,
+        "burstsPerDay": 2,
+        "loadPct": 70
+      },
+      {
+        "key": "dev",
+        "label": "Dev / test sandbox",
+        "description": "About an hour of use a day in four short sessions.",
+        "busyHoursPerDay": 1,
+        "burstsPerDay": 4,
+        "loadPct": 20
+      }
+    ],
+    "suspend": {
+      "loses": [
+        "Cache contents",
+        "Temporary tables and prepared statements",
+        "Session-specific settings",
+        "Connection pools and open transactions",
+        "Data collected by pg_stat_statements"
+      ],
+      "keeps": [
+        "Your data",
+        "Connection strings and credentials",
+        "Cumulative table statistics and planner statistics"
+      ]
+    },
+    "presets": [
+      {
+        "key": "dev",
+        "label": "Dev sandbox",
+        "minCu": 0.5,
+        "maxCu": 2,
+        "scaleToZero": true,
+        "idleMinutes": 5,
+        "secondaries": 0,
+        "readReplicas": 0,
+        "profileKey": "dev"
+      },
+      {
+        "key": "app",
+        "label": "Business app",
+        "minCu": 2,
+        "maxCu": 8,
+        "scaleToZero": true,
+        "idleMinutes": 60,
+        "secondaries": 0,
+        "readReplicas": 0,
+        "profileKey": "office"
+      },
+      {
+        "key": "prod-ha",
+        "label": "Production with HA",
+        "minCu": 8,
+        "maxCu": 16,
+        "scaleToZero": false,
+        "idleMinutes": 1440,
+        "secondaries": 2,
+        "readReplicas": 1,
+        "profileKey": "always"
+      },
+      {
+        "key": "large",
+        "label": "Large fixed size",
+        "minCu": 96,
+        "maxCu": 96,
+        "scaleToZero": false,
+        "idleMinutes": 1440,
+        "secondaries": 1,
+        "readReplicas": 0,
+        "profileKey": "always"
+      }
+    ]
+  }
+}

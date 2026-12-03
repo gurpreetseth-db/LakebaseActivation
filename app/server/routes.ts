@@ -3,6 +3,7 @@ import { z } from 'zod';
 import {
   loadConfig,
   loadDemo,
+  loadExplorer,
   loadFit,
   loadKnowledge,
   loadModules,
@@ -433,6 +434,9 @@ export function registerRoutes(app: Application, ctx: RoutesContext): void {
   });
   app.get('/api/content/pricing', (_req, res) => {
     res.json(loadPricing());
+  });
+  app.get('/api/content/explorer', (_req, res) => {
+    res.json(loadExplorer());
   });
 
   // --- Demo walkthrough + fit-checker content ---

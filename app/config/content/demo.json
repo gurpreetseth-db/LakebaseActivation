@@ -55,7 +55,7 @@
       "body": [
         "**Developer experience:** branches give every developer or CI run an isolated copy of the database.",
         "**Cost:** compute is billed while active and drops to zero when idle, so spiky and development workloads are cheap.",
-        "**Platform:** the same data is governed with Unity Catalog and can flow to or from the lakehouse with synced tables and Lakehouse Sync."
+        "**Platform:** the same data is governed with Unity Catalog and can flow to or from the lakehouse with synced tables and Change Data Feed (Public Preview)."
       ],
       "steps": []
     }

@@ -3,6 +3,7 @@ import type {
   AppConfig,
   LeaderboardResponse,
   DemoContent,
+  ExplorerContent,
   Fieldkit,
   FitContent,
   FitResult,
@@ -68,6 +69,10 @@ export async function setLeaderboardOptIn(optIn: boolean, nickname?: string): Pr
     body: JSON.stringify({ optIn, nickname }),
   });
   if (!res.ok) throw new Error(`Could not update leaderboard preference: ${res.status}`);
+}
+
+export function fetchExplorer(): Promise<ExplorerContent> {
+  return getJson<ExplorerContent>('/api/content/explorer');
 }
 
 export function fetchPricing(): Promise<PricingContent> {

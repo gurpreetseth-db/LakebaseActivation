@@ -5,6 +5,26 @@ A Databricks App that enables partners on **Databricks Lakebase**, deployed and 
 truth for every deployment setting; the app resource, its resource bindings, the app's runtime environment and the
 post-deploy scripts are all derived from its `variables:` block. Nothing is configured anywhere else.
 
+## What the app teaches
+
+Eight modules (concept, hands-on lab, knowledge check), plus tools that make the content explorable. The labs include copy-paste CLI and SQL
+snippets with a copy button.
+
+| Page | What it does |
+|---|---|
+| **Explorer** | Four tabs: **What's new** (dated feed filtered by stage and area), **Limits** (searchable table, every row linked to its docs page), **Which feature?** (describe a need, get the matching feature and the module that teaches it) and **Compute sizer** (sliders that apply the documented rules live and show relative compute use for a workload shape) |
+| **Ask Lakebase** | Retrieval assistant over the curated knowledge base, the modules, labs, quiz, Explorer facts and the Field Kit |
+| **Fit-checker**, **Pricing**, **Demo**, **Field Kit** | Positioning and enablement material |
+
+### Keeping the content current
+
+The documentation is the source of truth. To refresh the app after a Lakebase release:
+
+1. Re-read the pages named in `app/config/content/explorer.json` and update any changed figure **and** `asOf` together.
+2. Update the module text, knowledge base (`knowledge.json`) and quiz (`questions.json`) for anything that changed, and set `docsCheckedOn` in `modules.json`.
+3. If a Compute sizer rule changed (`explorer.json` under `sizer`), update `app/client/src/lib/sizer.test.ts` with it.
+4. Record any disagreement between sources in `docs/content-conflicts.md`, then run `npm test` in `app/` and `databricks bundle deploy`.
+
 ## Layout
 
 ```
@@ -16,20 +36,20 @@ app/             the app's source root (uploaded and built on deploy)
   tsconfig*.json, tsdown.server.config.ts, vitest.config.ts, eslint.config.js, .prettier*   build, test and lint tooling
   client/, server/   React frontend and Express backend
   config/            content (branding, modules, quiz, Field Kit)
-  scripts/           smoke test, Lakehouse Sync, Field Kit build
+  scripts/           smoke test, Change Data Feed (Lakehouse Sync), Field Kit build
 ```
 
 ## What the bundle contains
 
 | Bundle element | Defined in `databricks.yml` | Purpose |
 |---|---|---|
-| `variables:` | App, Lakebase, admin, AI and Lakehouse Sync settings | The only place deployment settings live |
+| `variables:` | App, Lakebase, admin, AI and Change Data Feed settings | The only place deployment settings live |
 | `resources.apps.lakebase_partner_hub` | App name, description, start command, `source_code_path: ./app` | The Databricks App |
 | `…config.env` | One environment variable per setting | Exports the variables to the running app |
 | `…resources` | `postgres` (`CAN_CONNECT_AND_CREATE`), `embedding-endpoint` (`CAN_QUERY`) | Grants the app's service principal access |
 | `sync.exclude` | `app/node_modules`, `app/dist`, `app/fieldkit-source` | Keeps build output and the internal Field Kit export out of the upload |
 | `scripts.smoke_test` | Post-deploy checks | `bundle run smoke_test` |
-| `scripts.enable_lakehouse_sync` | Optional Lakehouse Sync (Beta) | `bundle run enable_lakehouse_sync` |
+| `scripts.enable_lakehouse_sync` | Optional Change Data Feed (Public Preview) | `bundle run enable_lakehouse_sync` |
 
 ## Prerequisites
 
@@ -56,7 +76,7 @@ app/             the app's source root (uploaded and built on deploy)
 | `pii_migrate` | One-time `true` to convert a database that still stores emails/names (see [Privacy](#privacy-and-gdpr)); keep `false` otherwise |
 | `ai_endpoint_name` | Chat/LLM serving endpoint for the assistant |
 | `ai_embedding_endpoint` | Embedding serving endpoint; the app is granted `CAN_QUERY` on it (without it the assistant uses keyword search) |
-| `lakehouse_sync_catalog`, `lakehouse_sync_schema`, `lakehouse_sync_cdf_config_id` | Optional Lakehouse Sync target |
+| `lakehouse_sync_catalog`, `lakehouse_sync_schema`, `lakehouse_sync_cdf_config_id` | Optional Change Data Feed target |
 
 The workspace is the CLI profile you pass as `-p`. The host and credentials never live in the repo.
 
@@ -137,9 +157,11 @@ only, learner endpoints reject a missing or wrong code, admin endpoints protecte
 throw-away learner, grades a quiz, files a deletion request and (if you are an admin) approves it, so nothing is left
 behind; for a non-admin the request stays pending in the Admin tab.
 
-## Optional: Lakehouse Sync
+## Optional: Change Data Feed (formerly Lakehouse Sync)
 
-Streams the app's Postgres schema into Unity Catalog as `lb_<table>_history` Delta tables (Beta). Set
+Streams the app's Postgres schema into Unity Catalog as `lb_<table>_history` Delta tables. Lakebase Change Data Feed is in **Public Preview**:
+a workspace admin enables it from the Previews page first, and it supports Postgres 16, 17 and 18. The bundle's variable and script names
+keep the old `lakehouse_sync` prefix so existing deployments are not disturbed. Set
 `lakehouse_sync_catalog` and `lakehouse_sync_schema`, then:
 
 ```bash
@@ -177,7 +199,7 @@ The app stores as little personal data as it can.
   **Admin** tab; **Erase** removes the learner and all linked data (results, attempts, labs, questions) in one
   transaction. The request row stays as the erasure record (pseudonymous id, company, dates, approving admin) and holds
   no personal data. Because no name or email is held, a request can only be matched through the learner's own code.
-- **Downstream copies:** erased rows can remain in the Lakebase point-in-time history window and, if Lakehouse Sync is
+- **Downstream copies:** erased rows can remain in the Lakebase point-in-time history window and, if Change Data Feed is
   enabled, in the `lb_*_history` tables. Include both in your erasure process.
 - **Your side:** the lawful basis, privacy notice wording, retention period and processor agreements are for your
   privacy team to confirm. This README is not legal advice.

@@ -1,5 +1,5 @@
 {
-  "$comment": "CONTENT config: branding, onboarding, scoring, modules, Field Kit, AI limits. DEPLOYMENT settings (Lakebase target, app name, admin emails, AI endpoints, Lakehouse Sync target) are NOT here: they are the `variables:` in databricks.yml, exported to the app as environment variables. fieldkit.heldSlides is server-only. Secrets are never configured here.",
+  "$comment": "CONTENT config: branding, onboarding, scoring, modules, Field Kit, AI limits. DEPLOYMENT settings (Lakebase target, app name, admin emails, AI endpoints, Change Data Feed target) are NOT here: they are the `variables:` in databricks.yml, exported to the app as environment variables. fieldkit.heldSlides is server-only. Secrets are never configured here.",
 
   "program": {
     "leaderboard": { "enabled": true, "topN": 20 },

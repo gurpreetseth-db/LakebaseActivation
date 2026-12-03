@@ -3,7 +3,7 @@ import express from 'express';
 import type { AddressInfo } from 'node:net';
 import type { Server } from 'node:http';
 import { afterAll, beforeAll, describe, expect, test, vi } from 'vitest';
-import { loadConfig, loadModules, loadQuestions } from './content/loader.js';
+import { loadConfig, loadExplorer, loadModules, loadQuestions } from './content/loader.js';
 import type { Repo } from './db/repo.js';
 import { registerRoutes, type RoutesContext } from './routes.js';
 
@@ -406,6 +406,16 @@ describe('AI routes', () => {
       expect(p.docs.length).toBeGreaterThan(0);
       expect(p.docs[0].url).toMatch(/^https:\/\//);
     }
+    await t.close();
+  });
+
+  test('explorer content is served and matches the validated file', async () => {
+    const t = await start();
+    const r = await t.call('GET', '/api/content/explorer');
+    expect(r.status).toBe(200);
+    expect(r.json.whatsNew).toHaveLength(loadExplorer().whatsNew.length);
+    expect(r.json.limits.length).toBeGreaterThan(0);
+    expect(r.json.sizer.maxAutoscaleCu).toBeGreaterThan(0);
     await t.close();
   });
 

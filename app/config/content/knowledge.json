@@ -1,5 +1,5 @@
 {
-  "$comment": "Curated knowledge base for the 'Ask Lakebase' assistant, embedded into pgvector at startup. kind=gotcha entries are also shown as common pitfalls. Keep facts consistent with current Lakebase documentation; see docs/content-conflicts.md for known source differences. 'docs' maps a doc path (relative to branding.docsBaseUrl) or absolute URL to a link label; each entry lists the docs to show with answers that use it.",
+  "$comment": "Curated knowledge base for the 'Ask Lakebase' assistant, embedded into pgvector at startup. kind=gotcha entries are also shown as common pitfalls. Keep facts consistent with current Lakebase documentation; see docs/content-conflicts.md for known source differences. Facts were last checked against the documentation on 2026-12-02. 'docs' maps a doc path (relative to branding.docsBaseUrl) or absolute URL to a link label; each entry lists the docs to show with answers that use it.",
   "docs": {
     "/index/": "Lakebase overview & high availability",
     "/core-concepts/": "Core concepts",
@@ -20,7 +20,13 @@
     "/disaster-recovery/": "Disaster recovery",
     "/grant-permissions-programmatically/": "Grant permissions programmatically",
     "/extensions/": "Postgres extensions",
-    "https://www.databricks.com/product/pricing/lakebase": "Lakebase pricing (official)"
+    "https://www.databricks.com/product/pricing/lakebase": "Lakebase pricing (official)",
+    "/manage-projects/": "Manage projects: regions, versions and limits",
+    "/autoscaling/": "Autoscaling",
+    "/scale-to-zero/": "Scale to zero",
+    "/point-in-time-restore/": "Instant restore (point-in-time)",
+    "/manage-high-availability/": "High availability",
+    "https://docs.databricks.com/aws/en/release-notes/product/2026/november": "Release notes: November 2026"
   },
   "entries": [
     {
@@ -49,10 +55,11 @@
       "id": "compute-sizing",
       "kind": "fact",
       "module": "performance",
-      "title": "Compute units and connection limits",
-      "content": "Each compute unit (CU) is about 2 GB of RAM. Autoscaling ranges from 0.5 to 32 CU, and the gap between the maximum and minimum must not exceed 16 CU, so 4-20 CU is valid but 0.5-32 CU is not. Fixed-size compute runs 36 to 112 CU. Max connections follow the maximum CU: roughly 104 at 0.5 CU, 209 at 1 CU, 839 at 4 CU, 1,678 at 8 CU, 3,357 at 16 CU and a 4,000 cap at 32 CU and above.",
+      "title": "Compute units, autoscaling range and connection limits",
+      "content": "Each compute unit (CU) is about 2 GB of RAM and sizes run from 0.5 to 112 CU. Autoscaling is available up to 64 CU, and the gap between the maximum and minimum must not exceed 16 CU, so 4-20 CU is valid but 0.5-32 CU is not. Larger workloads use a fixed-size compute. Scale to zero needs a maximum of 32 CU or less. Reference connection limits follow the maximum CU: roughly 104 at 0.5 CU, 209 at 1 CU, 839 at 4 CU, 1,678 at 8 CU, 3,357 at 16 CU and a 4,000 cap at 32 CU and above. The current project limits page does not state a connection limit, so confirm these in the console.",
       "docs": [
-        "/index/",
+        "/autoscaling/",
+        "/manage-projects/",
         "/read-replicas/"
       ]
     },
@@ -61,20 +68,21 @@
       "kind": "fact",
       "module": "performance",
       "title": "Scale to zero",
-      "content": "Idle compute suspends automatically. The default timeout is 5 minutes and the minimum is 60 seconds. A suspended compute wakes in a fraction of a second, so clients should still retry the first connection after a long idle period. You pay for compute only while it is active.",
+      "content": "Idle compute suspends automatically. The production branch defaults to a 24-hour idle timeout, and you can set it anywhere from 60 seconds to 7 days. A suspended compute wakes within a few hundred milliseconds, so clients should still retry the first connection after a long idle period. A suspend discards the cache, temporary tables, prepared statements, session settings, connection pools, open transactions and pg_stat_statements data; your data, connection strings and credentials are kept. An autoscaling compute restarts at its minimum size. Scale to zero needs a maximum of 32 CU or less and is not available for high-availability computes. You pay for compute only while it is active.",
       "docs": [
-        "/architecture/",
-        "/index/"
+        "/scale-to-zero/",
+        "/architecture/"
       ]
     },
     {
       "id": "branch-limits",
       "kind": "fact",
       "module": "operations",
-      "title": "Branch expiry and limits",
-      "content": "Every branch needs an expiration policy: no expiry, or a time to live up to 30 days. A project can have 10 unarchived branches, and a branch can hold up to 8 TB of logical data. Typical TTLs: CI environments 2-4 hours, demos 1-2 days, feature work 1-7 days. Never delete the production branch.",
+      "title": "Branch expiry and project limits",
+      "content": "Every branch needs an expiration policy: no expiry, or a time to live up to 30 days. A project can have up to 500 branches, 3 root branches, 1 protected branch and 20 concurrently active computes (the default branch is exempt). Expiring branches are billed only for changed data; permanent branches are billed for their full data size. Typical TTLs: CI environments 2-4 hours, demos 1-2 days, feature work 1-7 days. Never delete the production branch. The storage quota per branch is adjustable on request; earlier material cites 8 TB of logical data, so confirm the current quota with your Databricks contact.",
       "docs": [
-        "/manage-branches/"
+        "/manage-branches/",
+        "/manage-projects/"
       ]
     },
     {
@@ -92,8 +100,9 @@
       "kind": "fact",
       "module": "operations",
       "title": "Point-in-time recovery and restore validation",
-      "content": "You can create a branch from a past point within the restore window using `spec.source_branch_time` or `spec.source_branch_lsn`. Restoring onto a zero-copy branch lets you validate the recovered data before you promote anything. Timestamp-based reset of an existing branch is not supported.",
+      "content": "You can create a branch from a past point within the restore window, in the Lakebase App (Backup & Restore) or with `spec.source_branch_time` or `spec.source_branch_lsn`. The window is 2 to 30 days with a default of 7, set per project under Settings > History window, and a longer window uses more storage. A restore creates a new root branch and leaves the original untouched, so you can validate the recovered data and then repoint your application. A project allows 3 root branches, so delete unused ones before restoring again. Timestamp-based reset of an existing branch is not supported.",
       "docs": [
+        "/point-in-time-restore/",
         "/manage-branches/",
         "/disaster-recovery/"
       ]
@@ -135,7 +144,7 @@
       "kind": "fact",
       "module": "data-integration",
       "title": "Synced tables: Delta to Postgres",
-      "content": "Synced tables copy a Unity Catalog Delta table into Lakebase for low-latency app reads. Modes: Snapshot (one-time full copy), Triggered (scheduled, needs change data feed) and Continuous (seconds of latency, needs change data feed). Throughput is roughly 150 rows per second per CU for triggered and continuous, and about 2,000 rows per second per CU for snapshot. Each synced table can use up to 16 connections. The Postgres copy is read-only; only reads, indexes and dropping the table are allowed.",
+      "content": "Synced tables copy a Unity Catalog Delta table into Lakebase for low-latency app reads. Modes: Snapshot (one-time full copy), Triggered (on demand or scheduled) and Continuous (seconds of latency). Triggered and Continuous need a change data feed on the source: write-time CDF or the newer Automatic CDF, which computes changes at read time. You can sync up to 20 tables per source. Throughput is roughly 150 rows per second per CU for triggered and continuous, and up to 2,000 rows per second per CU for snapshot. Each synced table can use up to 16 connections, counted against the project's connection limit. LTAP Direct Writes (opt-in at creation) speeds up bulk loads, and you can override column types at creation. The Postgres copy is read-only; only reads, indexes and dropping the table are allowed.",
       "docs": [
         "/sync-tables/"
       ]
@@ -145,17 +154,17 @@
       "kind": "gotcha",
       "module": "data-integration",
       "title": "Synced table failures to watch for",
-      "content": "Enable change data feed on the source with `ALTER TABLE ... SET TBLPROPERTIES (delta.enableChangeDataFeed = true)` for triggered and continuous sync. Null bytes (0x00) in string, array, map or struct columns break the sync, so sanitise them at the source. The pipeline's storage catalog must be a regular Unity Catalog catalog, not the Lakebase catalog. Grant the app's service principal USAGE on the schema and SELECT on the tables after the sync is online.",
+      "content": "For triggered and continuous sync, enable change data feed on the source with `ALTER TABLE ... SET TBLPROPERTIES (delta.enableChangeDataFeed = true)`, or use Automatic CDF. Null bytes (0x00) in text or JSONB columns break the sync, so sanitise them at the source. Primary key columns cannot be null (such rows are excluded) and duplicate keys fail the pipeline unless you set a timeseries key. Only additive schema changes are supported. CREATE INDEX on a synced table blocks sync writes, and a build that runs past 20 minutes while a sync waits makes the sync fail without a retry. The pipeline's storage catalog must be a regular Unity Catalog catalog, not the Lakebase catalog. Grant the app's service principal USAGE on the schema and SELECT on the tables after the sync is online.",
       "docs": [
         "/sync-tables/"
       ]
     },
     {
-      "id": "lakehouse-sync",
+      "id": "change-data-feed",
       "kind": "fact",
       "module": "data-integration",
-      "title": "Lakehouse Sync: Postgres to Delta",
-      "content": "Lakehouse Sync streams changes from Lakebase into Unity Catalog with change data capture. Each synced table gets an `lb_<table>_history` Delta table that keeps every insert, update and delete as an SCD Type 2 history with columns such as _pg_change_type, _pg_lsn and _timestamp. It is configured per Postgres schema and needs no extra pipelines or jobs. It is in Beta and programmable through the `databricks postgres *-cdf-config` commands.",
+      "title": "Lakebase Change Data Feed: Postgres to Delta (Public Preview)",
+      "content": "Lakebase Change Data Feed (older material calls it Lakehouse Sync) captures inserts, updates and deletes from the write-ahead log and writes them to Unity Catalog Delta tables named `lb_<table>_history`, flushed about every 15 seconds. It is in Public Preview: a workspace admin enables it from the Previews page. It is configured per Postgres schema (one source database per feed) on Postgres 16, 17 or 18, and source tables need REPLICA IDENTITY FULL. System columns include _pg_change_type, _pg_lsn, _pg_xid and _timestamp; an update writes a pre-image and a post-image row. Adding or dropping a column, or changing a column's type, re-snapshots the table. Partitioned tables are not supported, and the destination tables must not have row filters, column masks or Delta change data feed. It is programmable through the `databricks postgres *-cdf-config` commands.",
       "docs": [
         "/lakebase-cdf/"
       ]
@@ -165,7 +174,7 @@
       "kind": "fact",
       "module": "app-dev",
       "title": "Data API",
-      "content": "The Data API exposes Postgres tables as a PostgREST-compatible HTTP API with create, read, update and delete operations, OAuth authentication and Postgres permissions including row-level security. It is available for Autoscaling projects.",
+      "content": "The Data API exposes Postgres tables as a PostgREST-compatible HTTP API with create, read, update and delete operations, Databricks OAuth bearer-token authentication and Postgres permissions including row-level security. It is available for Autoscaling projects. Every request runs through the `authenticator` role, which must be granted each user role it assumes.",
       "docs": [
         "/data-api/",
         "/api-usage/"
@@ -176,7 +185,7 @@
       "kind": "fact",
       "module": "ai-ml",
       "title": "Vector search with pgvector",
-      "content": "Run `CREATE EXTENSION IF NOT EXISTS vector` and store embeddings in a `vector(N)` column where N matches the embedding model, for example 1024 for databricks-gte-large-en. Query with cosine distance (`<=>`) and add an HNSW or IVFFlat index when tables grow. If creating the extension returns error 42501 it usually already exists.",
+      "content": "Run `CREATE EXTENSION IF NOT EXISTS vector` (pgvector 0.8.7) and store embeddings in a `vector(N)` column where N matches the embedding model, for example 1024 for databricks-gte-large-en. Query with cosine distance (`<=>`) and add an HNSW or IVFFlat index when tables grow. For very large collections or hybrid search, enable Lakebase Search (Settings > Lakebase Search), which adds lakebase_vector (the lakebase_ann index), lakebase_text (BM25) and lakebase_tokenizer. If creating the extension returns error 42501 it usually already exists.",
       "docs": [
         "/extensions/",
         "/lakebase-search/"
@@ -187,7 +196,7 @@
       "kind": "gotcha",
       "module": "fundamentals",
       "title": "What Lakebase is not for",
-      "content": "Lakebase is an OLTP database. Do not use it for large-scale OLAP, for more than 4,000 concurrent connections, or for more than 8 TB in a branch. Do not split data across branches or projects to get around limits. Migrations from non-Postgres databases need extra assessment and a phased plan.",
+      "content": "Lakebase is an OLTP database. Do not use it for large-scale OLAP, for more than 4,000 concurrent connections, or for data beyond your branch's storage quota (earlier material cites 8 TB of logical data; the quota is adjustable on request). Do not split data across branches or projects to get around limits. Migrations from non-Postgres databases need extra assessment and a phased plan.",
       "docs": [
         "/use-cases/",
         "/index/"
@@ -198,10 +207,11 @@
       "kind": "gotcha",
       "module": "performance",
       "title": "Limited server tuning",
-      "content": "Lakebase does not expose server-level Postgres tuning such as autovacuum, work_mem, shared_buffers or connection pooling configuration. Extensions that manipulate Postgres storage directly are not supported. Postgres 16 and 17 are supported, with 17 as the default.",
+      "content": "Lakebase does not expose server-level Postgres tuning such as autovacuum, work_mem, shared_buffers or connection pooling configuration. Extensions that manipulate Postgres storage directly are not supported. Postgres 16, 17, 18 and 19 are supported with 18 as the default, and some extensions and features are not available on 19.",
       "docs": [
         "/extensions/",
-        "/architecture/"
+        "/architecture/",
+        "/manage-projects/"
       ]
     },
     {
@@ -209,9 +219,9 @@
       "kind": "fact",
       "module": "operations",
       "title": "High availability and read replicas",
-      "content": "A branch can have one read-write endpoint plus read-only endpoints. High availability adds one to three secondaries with automatic failover. Read-only compute scales reads independently of writes while sharing the same storage, so replicas do not duplicate data.",
+      "content": "A branch can have one read-write endpoint plus read-only endpoints. High availability adds one to three secondaries in different availability zones with automatic failover; scale to zero must be off and secondaries cannot scale below the primary's current size. With read access enabled, secondaries serve reads through a read-only (-ro) host, and with a single secondary those reads are interrupted during failover. Separately, a branch supports up to 6 read replicas that scale reads independently of writes, share the same storage, are eventually consistent and can autoscale and scale to zero.",
       "docs": [
-        "/index/",
+        "/manage-high-availability/",
         "/read-replicas/",
         "/disaster-recovery/"
       ]
@@ -235,6 +245,87 @@
       "content": "Billing has two meters: compute, measured in DBUs and billed per second only while the compute is active, and storage, billed monthly by volume. Idle databases that scale to zero stop accruing compute charges. Usage appears in the billing system tables, and rates depend on cloud and region; always use the public pricing page for current numbers.",
       "docs": [
         "https://www.databricks.com/product/pricing/lakebase"
+      ]
+    },
+    {
+      "id": "schema-diff",
+      "kind": "fact",
+      "module": "operations",
+      "title": "Schema diff between branches",
+      "content": "Schema diff compares the DDL of a child branch with its base (by default the parent), per database, side by side. It compares schema only, not data. Use it to review a migration on a branch before you apply it to production.",
+      "docs": [
+        "/manage-branches/"
+      ]
+    },
+    {
+      "id": "regions",
+      "kind": "fact",
+      "module": "fundamentals",
+      "title": "Regions and where a project lives",
+      "content": "A project is created in its workspace's region and the region cannot change. The AWS documentation lists 15 regions: us-east-1, us-east-2, us-west-2, ca-central-1, sa-east-1, eu-central-1, eu-west-1, eu-west-2, eu-west-3, ap-south-1, ap-southeast-1, ap-southeast-2 (Sydney), ap-southeast-3, ap-northeast-1 and ap-northeast-2. Azure regions are listed in the Azure Databricks documentation. Confirm your region before committing dates.",
+      "docs": [
+        "/manage-projects/"
+      ]
+    },
+    {
+      "id": "disaster-recovery-access",
+      "kind": "fact",
+      "module": "operations",
+      "title": "Disaster recovery: how it works and how to get it",
+      "content": "Disaster recovery is not self-service: apply through your Databricks account team. It replicates a project periodically at the storage layer to a secondary workspace in another region, and the secondary's compute stays idle until failover, which is always manual. After failover the connection string and token change. Unreplicated transactions are kept as recovery branches that are never merged or deleted automatically. Not supported: cross-region read replicas, switchover and a global endpoint. Synced tables and Change Data Feed pipelines must be reconfigured after failover.",
+      "docs": [
+        "/disaster-recovery/"
+      ]
+    },
+    {
+      "id": "data-api-replicas",
+      "kind": "gotcha",
+      "module": "app-dev",
+      "title": "Data API reads and read replicas",
+      "content": "Data API requests to the primary URL always run on the primary, even when read replicas exist. Send reads to a read replica's own URL to offload the primary; writes there fail with HTTP 405 and error 25006. The high-availability read-only (-ro) host does not serve the Data API, so use a read replica instead.",
+      "docs": [
+        "/data-api/",
+        "/read-replicas/"
+      ]
+    },
+    {
+      "id": "rls-views",
+      "kind": "gotcha",
+      "module": "security",
+      "title": "Row-level security and views",
+      "content": "Row-level security does not apply to table owners, BYPASSRLS roles or superusers. Views bypass RLS by default unless created with `security_invoker = true`, or the table uses FORCE ROW LEVEL SECURITY. With RLS on and no policy, rows are hidden. In Lakebase `current_user` returns the user's email address, and roles created through the Roles & Databases screen cannot be granted to authenticator, so create them with `databricks_create_role`.",
+      "docs": [
+        "/data-api/"
+      ]
+    },
+    {
+      "id": "search-enable",
+      "kind": "gotcha",
+      "module": "ai-ml",
+      "title": "Enabling Lakebase Search cannot be undone",
+      "content": "Enable Lakebase Search under Settings > Lakebase Search. It needs Postgres 16 or later, cannot be undone, and restarts all computes in the project, dropping active connections. Generate embeddings outside the database and match the vector(n) dimension to your model. Build BM25 indexes after loading data because corpus statistics are computed at build time. Try it on a throw-away project first.",
+      "docs": [
+        "/lakebase-search/"
+      ]
+    },
+    {
+      "id": "extensions-notes",
+      "kind": "fact",
+      "module": "first-project",
+      "title": "Extensions: what is and is not available",
+      "content": "Notable extensions include pgvector 0.8.7, PostGIS, pg_trgm, pg_stat_statements, pg_hint_plan, pgcrypto and pgrouting. pg_cron is not listed as supported. pg_uuidv7 is not available: use the built-in uuidv7() on Postgres 18 and later, or gen_random_uuid() on 16 and 17. pg_graphql and pg_jsonschema are not available on Postgres 19. A newer extension version can need a compute restart before you install or update it, which briefly interrupts connections.",
+      "docs": [
+        "/extensions/"
+      ]
+    },
+    {
+      "id": "recent-changes",
+      "kind": "fact",
+      "module": "data-integration",
+      "title": "Recent Lakebase changes (autumn 2026)",
+      "content": "The Lakebase streaming sink became generally available in November 2026 (Trigger.AvailableNow on serverless jobs and notebooks; on Databricks Runtime 19+ it adds merge strategies and additive schema evolution). Merge strategies for sink upserts need Databricks Runtime 19 or above. In September 2026, ai_search gained the ability to search Lakebase synced tables when Lakebase Search is enabled (Beta), and managed agent memory and sessions backed by Lakebase entered Beta.",
+      "docs": [
+        "https://docs.databricks.com/aws/en/release-notes/product/2026/november"
       ]
     }
   ]
